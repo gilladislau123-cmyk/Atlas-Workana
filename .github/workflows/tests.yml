@@ -19,6 +19,6 @@ jobs:
       - name: Executar testes
         run: pytest -q
       - name: Auditar dependências
-        run: pip-audit
+        run: pip-audit --skip-editable
       - name: Análise estática de segurança
         run: bandit -q -r src

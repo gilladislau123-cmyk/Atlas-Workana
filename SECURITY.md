@@ -31,3 +31,14 @@ pessoais, tokens, chaves ou informacoes de clientes.
 Estas medidas reduzem riscos, mas nao garantem seguranca absoluta. A revisao de
 configuracoes da conta GitHub, protecao de branch, secret scanning e permissao
 de plugins deve ser feita no proprio GitHub/ChatGPT e depende das opcoes da conta.
+
+
+## Portões obrigatórios antes dos testes integrados
+
+- A suíte de testes deve passar integralmente no GitHub Actions.
+- pip-audit e Bandit devem concluir sem achados não tratados.
+- CodeQL deve concluir sem alertas novos não avaliados.
+- A revisão do Pull Request deve confirmar que a branch principal não recebeu alterações diretas.
+- A integração com serviços externos deve começar em modo somente leitura, sem envio de propostas, mensagens, contratos ou entregas.
+- Segredos de teste devem ser armazenados em Secrets do ambiente de CI; nunca em arquivos versionados.
+- Qualquer falha interrompe a liberação até correção e nova execução completa.

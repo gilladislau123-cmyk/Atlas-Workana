@@ -30,10 +30,18 @@ def _validate_public_https_url(value: str) -> None:
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
-        if "." not in host or not re.fullmatch(r"[a-z0-9.-]+", host):
-            raise ValueError("Nome de host invalido.")
-        if any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in host.split(".")):
-            raise ValueError("Nome de host invalido.")
+        try:
+            ascii_host = host.encode("idna").decode("ascii")
+        except UnicodeError as exc:
+            raise ValueError("Nome de host invalido.") from exc
+        labels = ascii_host.split(".")
+        label_pattern = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+        if (
+            len(labels) < 2
+            or any(not label_pattern.fullmatch(label) for label in labels)
+            or all(label.isdigit() for label in labels)
+        ):
+            raise ValueError("Nome de host invalido ou endereco IP nao canonico.")
     else:
         if not address.is_global:
             raise ValueError("Enderecos IP privados ou reservados nao sao permitidos.")

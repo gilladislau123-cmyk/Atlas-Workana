@@ -1,0 +1,8 @@
+{
+  "title": "Organização de controle de estoque em Excel",
+  "description": "Revisar planilhas, organizar inventário cíclico e criar relatório operacional.",
+  "budget": 500,
+  "currency": "BRL",
+  "deadline_days": 7,
+  "required_skills": ["Excel", "controle de estoque"]
+}

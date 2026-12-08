@@ -1,0 +1,39 @@
+name: Testes e verificações de segurança do Atlas
+
+on:
+  push:
+    branches: [main, feat/atlas-mvp, feat/security-hardening, feat/security-stabilization-v4]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configurar Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Instalar projeto e ferramentas
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev,openai]' pip-audit bandit
+          python -m pip install --upgrade 'setuptools>=84.1.0'
+      - name: Validar compilação
+        run: python -m compileall -q src tests
+      - name: Executar testes
+        run: pytest -q
+      - name: Auditar dependências
+        run: pip-audit --skip-editable
+      - name: Análise estática de segurança
+        run: bandit -q -r src

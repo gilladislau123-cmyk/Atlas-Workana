@@ -33,6 +33,12 @@ O Atlas pode pesquisar, analisar, preparar e recomendar. Não pode enviar propos
 
 Ver [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md).
 
+## Segurança
+
+Consulte [SECURITY.md](SECURITY.md). O MVP aplica validação de entradas, limites de tamanho, configuração de segredos por ambiente, análise de código e auditoria de dependências. O conteúdo de anúncios é tratado como não confiável. A IA não recebe ferramentas nem permissão para agir externamente.
+
+As URLs de origem aceitam apenas HTTPS público e são validadas como dados. Isso **não** substitui proteção SSRF no ponto de conexão: qualquer futura integração de rede deve revalidar DNS, IPs e redirecionamentos imediatamente antes de conectar.
+
 ## Estrutura do repositório
 
 - `docs/` — documentação complementar
@@ -52,6 +58,12 @@ Ver [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md).
 - Registo claro do estado de cada oportunidade e proposta.
 - Decisões comerciais e compromissos permanecem sob controlo do utilizador.
 
-## Estado atual
+## Executar o MVP
 
-Estrutura inicial e documentação base. As integrações e automatizações serão avaliadas e implementadas por etapas, com validação do utilizador.
+```bash
+pip install -e ".[dev]"
+pytest
+atlas analyze examples/opportunity.json
+```
+
+A integração com IA é opcional. O MVP não faz login, recolha automática na Workana nem envio de propostas.

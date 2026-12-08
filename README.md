@@ -55,3 +55,16 @@ Ver [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md).
 ## Estado atual
 
 Estrutura inicial e documentação base. As integrações e automatizações serão avaliadas e implementadas por etapas, com validação do utilizador.
+
+
+## MVP em desenvolvimento (branch `feat/atlas-mvp`)
+
+O primeiro núcleo Python oferece triagem local e explicável de oportunidades. Consulte os módulos em `src/atlas_workana/` e os testes em `tests/`.
+
+```bash
+pip install -e ".[dev]"
+pytest
+atlas analyze examples/opportunity.json
+```
+
+A integração com IA é opcional. O MVP não faz login, recolha automática na Workana nem envio de propostas.

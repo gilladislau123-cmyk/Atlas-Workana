@@ -94,12 +94,19 @@ def fake_openai(monkeypatch, seen, finish="stop", fail=False):
 def test_ai_request_and_response_are_protected(monkeypatch):
     seen = {}
     fake_openai(monkeypatch, seen)
+    private_url = "https://example.com/private-token-987/path?token=abc#fragment-secret"
     result = summarize_with_ai(
-        job(source_url="https://example.com/job?token=abc#x"),
+        job(source_url=private_url),
         Settings(api_key="sk-test-secret"),
     )
+    request_content = seen["messages"][1]["content"]
     assert result == "ok[2J"
-    assert "token=abc" not in seen["messages"][1]["content"]
+    assert private_url not in request_content
+    assert "example.com" not in request_content
+    assert "private-token-987" not in request_content
+    assert "token=abc" not in request_content
+    assert "fragment-secret" not in request_content
+    assert "source_url" not in request_content
     assert seen["store"] is False
     assert seen["client"]["base_url"] == "https://api.openai.com/v1"
 

@@ -1,18 +1,29 @@
-"""Avaliação determinística e explicável. Não presume competências não confirmadas."""
-from .models import Assessment, Opportunity
+"""Avaliação determinística e explicável."""
+import re
 
-AREAS = (
-    "controle de estoque", "controlo de estoque", "gestão de estoque",
-    "gestao de estoque", "inventário cíclico", "inventario ciclico",
-    "logística", "logistica", "excel", "planilhas",
-    "relatórios operacionais", "relatorios operacionais",
-)
+from .models import Assessment, Opportunity
+from .text import normalize
+
+AREAS = {
+    "controle de estoque": r"(?:controle|controlo|gestao) (?:de )?(?:estoque|stock)",
+    "inventário": r"inventarios?",
+    "logística": r"logistic[ao]s?",
+    "excel": r"excel",
+    "planilhas": r"planilhas?|folhas? de calculo",
+    "relatórios operacionais": r"relatorios? operaciona(?:l|is)",
+}
+
 
 def analyze(opportunity: Opportunity) -> Assessment:
-    text = f"{opportunity.title} {opportunity.description}".casefold()
-    matches = sorted({term for term in AREAS if term in text})
+    text = normalize(" | ".join(
+        (opportunity.title, opportunity.description, *opportunity.required_skills)
+    ))
+    matches = [
+        area for area, pattern in AREAS.items()
+        if re.search(rf"\b(?:{pattern})\b", text)
+    ]
     score = min(100, len(matches) * 20)
-    reasons = [f"Correspondência encontrada: {term}." for term in matches]
+    reasons = [f"Correspondência encontrada: {area}." for area in matches]
     cautions = []
     if not matches:
         cautions.append("Nenhuma correspondência clara com as áreas prioritárias foi encontrada.")
@@ -22,11 +33,11 @@ def analyze(opportunity: Opportunity) -> Assessment:
         cautions.append("Orçamento precisa ser confirmado.")
     if opportunity.deadline_days is None:
         cautions.append("Prazo não informado.")
-    elif opportunity.deadline_days <= 0:
-        cautions.append("Prazo precisa ser confirmado.")
     if not opportunity.description.strip():
         cautions.append("Descrição vazia; escopo não pode ser avaliado.")
     fit = "Alta" if score >= 60 else "Média" if score >= 20 else "Baixa"
-    recommendation = ("Revisar escopo, orçamento e prazo antes de preparar uma proposta."
-                      if score >= 20 else "Pedir mais informações ou não priorizar por enquanto.")
+    recommendation = (
+        "Revisar escopo, orçamento e prazo antes de preparar uma proposta."
+        if score >= 20 else "Pedir mais informações ou não priorizar por enquanto."
+    )
     return Assessment(score, fit, reasons, cautions, recommendation)

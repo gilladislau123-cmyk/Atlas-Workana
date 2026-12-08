@@ -2,11 +2,20 @@
 import argparse
 import json
 from pathlib import Path
+
 from .analyzer import analyze
 from .models import Opportunity
 
-
 MAX_INPUT_BYTES = 1024 * 1024
+
+
+def _reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Chave JSON duplicada: {key}")
+        result[key] = value
+    return result
 
 
 def main():
@@ -16,18 +25,22 @@ def main():
     cmd.add_argument("file", type=Path)
     args = parser.parse_args()
 
-    if args.file.stat().st_size > MAX_INPUT_BYTES:
-        parser.error("Arquivo excede o limite de 1 MB.")
     try:
-        raw = json.loads(args.file.read_text(encoding="utf-8"))
+        with args.file.open("rb") as handle:
+            raw_bytes = handle.read(MAX_INPUT_BYTES + 1)
+        if len(raw_bytes) > MAX_INPUT_BYTES:
+            raise ValueError("Arquivo excede o limite de 1 MB.")
+        raw = json.loads(
+            raw_bytes.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+        )
         if not isinstance(raw, dict):
             raise ValueError("A raiz do JSON deve ser um objeto.")
         allowed = set(Opportunity.__dataclass_fields__)
         unknown = set(raw) - allowed
         if unknown:
             raise ValueError("Campos desconhecidos: " + ", ".join(sorted(unknown)))
-        opportunity = Opportunity(**raw)
-        result = analyze(opportunity)
+        result = analyze(Opportunity(**raw))
     except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError) as exc:
         parser.error(f"Entrada invalida: {exc}")
 

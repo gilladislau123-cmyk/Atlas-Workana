@@ -1,8 +1,42 @@
-"""Estruturas de dados e validacao de entradas da triagem."""
+"""Estruturas de dados e validacao rigorosa de entradas externas."""
+import ipaddress
 import math
 import re
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
+
+
+def _validate_public_https_url(value: str) -> None:
+    """Aceita apenas URLs HTTPS publicas; nunca resolve ou acessa o host."""
+    if any(ord(char) < 32 or char.isspace() for char in value):
+        raise ValueError("URL contem caracteres de controle ou espacos.")
+    try:
+        parsed = urlsplit(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("URL invalida.") from exc
+
+    if parsed.scheme.lower() != "https" or not parsed.netloc or not hostname:
+        raise ValueError("URL deve utilizar HTTPS e conter um host.")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("URL nao pode conter credenciais.")
+    if port not in (None, 443):
+        raise ValueError("Apenas a porta HTTPS padrao e permitida.")
+
+    host = hostname.rstrip(".").lower()
+    if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".test", ".invalid")):
+        raise ValueError("Hosts locais ou reservados nao sao permitidos.")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        if "." not in host or not re.fullmatch(r"[a-z0-9.-]+", host):
+            raise ValueError("Nome de host invalido.")
+        if any(not label or len(label) > 63 or label.startswith("-") or label.endswith("-") for label in host.split(".")):
+            raise ValueError("Nome de host invalido.")
+    else:
+        if not address.is_global:
+            raise ValueError("Enderecos IP privados ou reservados nao sao permitidos.")
 
 
 @dataclass
@@ -34,15 +68,13 @@ class Opportunity:
         ):
             raise ValueError("Prazo deve ser um numero inteiro positivo de dias.")
         if not isinstance(self.required_skills, list) or len(self.required_skills) > 100:
-            raise ValueError("Competencias deve ser uma lista com ate 100 itens.")
+            raise ValueError("Competencias devem ser uma lista com ate 100 itens.")
         if any(not isinstance(skill, str) or not skill.strip() or len(skill) > 100 for skill in self.required_skills):
             raise ValueError("Cada competencia deve ser texto nao vazio com ate 100 caracteres.")
         if self.source_url is not None:
             if not isinstance(self.source_url, str) or len(self.source_url) > 2048:
                 raise ValueError("URL de origem deve ser texto com ate 2048 caracteres.")
-            parsed = urlsplit(self.source_url)
-            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-                raise ValueError("URL de origem deve utilizar HTTP ou HTTPS e conter um host.")
+            _validate_public_https_url(self.source_url)
 
 
 @dataclass

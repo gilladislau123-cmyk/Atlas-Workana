@@ -1,10 +1,15 @@
+import json
+import pytest
+
 from atlas_workana.analyzer import analyze
 from atlas_workana.models import Opportunity
+
 
 def test_stock_and_excel_match():
     result = analyze(Opportunity(title="Controle de estoque em Excel", description="Organizar planilhas", budget=500, deadline_days=7))
     assert result.score > 0
     assert result.fit in {"Alta", "Média", "Baixa"}
+
 
 def test_missing_data_is_flagged():
     result = analyze(Opportunity(title="Projeto", description=""))
@@ -12,22 +17,32 @@ def test_missing_data_is_flagged():
     assert any("Prazo" in item for item in result.cautions)
     assert any("Descrição" in item for item in result.cautions)
 
+
 def test_unrelated_job_has_low_fit():
     result = analyze(Opportunity(title="Ilustração 3D", description="Criar personagem"))
     assert result.score == 0
     assert result.fit == "Baixa"
 
 
-def test_opportunity_rejects_oversized_description():
-    import pytest
+@pytest.mark.parametrize("kwargs", [
+    {"description": "x" * 20001},
+    {"budget": float("inf")},
+    {"budget": float("nan")},
+    {"budget": -1},
+    {"deadline_days": 0},
+    {"deadline_days": True},
+    {"currency": "brl"},
+    {"currency": "R$ "},
+    {"required_skills": ["Excel", 123]},
+    {"source_url": "javascript:alert(1)"},
+    {"source_url": "https:///sem-host"},
+    {"title": "   "},
+])
+def test_rejects_invalid_opportunity_fields(kwargs):
+    values = {"title": "Projeto", "description": "Teste"}
+    values.update(kwargs)
     with pytest.raises(ValueError):
-        Opportunity(title="Projeto", description="x" * 20001)
-
-
-def test_opportunity_rejects_non_finite_budget():
-    import pytest
-    with pytest.raises(ValueError):
-        Opportunity(title="Projeto", description="Teste", budget=float("inf"))
+        Opportunity(**values)
 
 
 def test_settings_repr_does_not_expose_api_key():
@@ -36,7 +51,20 @@ def test_settings_repr_does_not_expose_api_key():
     assert "sk-test-secret" not in repr(settings)
 
 
-def test_opportunity_rejects_unknown_skill_types():
-    import pytest
-    with pytest.raises(ValueError):
-        Opportunity(title="Projeto", description="Teste", required_skills=["Excel", 123])
+def test_cli_rejects_duplicate_json_keys(tmp_path, monkeypatch):
+    from atlas_workana.cli import main
+    path = tmp_path / "duplicate.json"
+    path.write_text('{"title":"A","title":"B","description":"Teste"}', encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["atlas", "analyze", str(path)])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+
+
+def test_cli_handles_missing_file(tmp_path, monkeypatch):
+    from atlas_workana.cli import main
+    path = tmp_path / "does-not-exist.json"
+    monkeypatch.setattr("sys.argv", ["atlas", "analyze", str(path)])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2

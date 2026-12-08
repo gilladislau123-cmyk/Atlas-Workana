@@ -1,4 +1,4 @@
-"""Configuracao via ambiente; segredos nao ficam no repositorio."""
+"""Configuração via ambiente; segredos não ficam no repositório."""
 import os
 import re
 from dataclasses import dataclass, field
@@ -12,12 +12,13 @@ class Settings:
     def __post_init__(self):
         if self.api_key is not None:
             if not isinstance(self.api_key, str) or not self.api_key.strip():
-                raise ValueError("OPENAI_API_KEY deve ser uma chave nao vazia.")
-            if len(self.api_key) > 512 or any(ord(char) < 32 for char in self.api_key):
-                raise ValueError("OPENAI_API_KEY possui formato invalido.")
-            object.__setattr__(self, "api_key", self.api_key.strip())
+                raise ValueError("OPENAI_API_KEY deve ser uma chave não vazia.")
+            key = self.api_key.strip()
+            if len(key) > 512 or not re.fullmatch(r"[!-~]+", key):
+                raise ValueError("OPENAI_API_KEY possui formato inválido.")
+            object.__setattr__(self, "api_key", key)
         if not isinstance(self.model, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,100}", self.model):
-            raise ValueError("OPENAI_MODEL possui formato invalido.")
+            raise ValueError("OPENAI_MODEL possui formato inválido.")
 
     @classmethod
     def from_env(cls):

@@ -36,10 +36,16 @@ def _validate_public_https_url(value: str) -> None:
             raise ValueError("Nome de host invalido.") from exc
         labels = ascii_host.split(".")
         label_pattern = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+        # Alguns parsers aceitam IPv4 em formatos nao canonicos (inteiro,
+        # hexadecimal ou misto). Rejeita hosts cujos labels formam esse padrao.
+        ipv4_component = re.compile(r"^(?:[0-9]+|0x[0-9a-f]+)$")
+        noncanonical_ipv4 = len(labels) <= 4 and all(
+            ipv4_component.fullmatch(label) for label in labels
+        )
         if (
             len(labels) < 2
             or any(not label_pattern.fullmatch(label) for label in labels)
-            or all(label.isdigit() for label in labels)
+            or noncanonical_ipv4
         ):
             raise ValueError("Nome de host invalido ou endereco IP nao canonico.")
     else:

@@ -5,6 +5,9 @@ from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 MAX_BUDGET = 10**12
+RESERVED_SUFFIXES = (
+    ".localhost", ".local", ".internal", ".test", ".invalid", ".lan", ".home.arpa",
+)
 NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
@@ -23,10 +26,8 @@ def _validate_public_https_url(value: str) -> None:
     if port not in (None, 443):
         raise ValueError("Apenas a porta HTTPS padrão é permitida.")
     host = hostname.rstrip(".").lower()
-    if not host or host == "localhost" or host.endswith(
-        (".localhost", ".local", ".internal", ".test", ".invalid", ".lan", ".home.arpa")
-    ):
-        raise ValueError("Hosts locais ou reservados não são permitidos.")
+    if not host:
+        raise ValueError("Nome de host inválido.")
     try:
         address = ipaddress.ip_address(host)
     except ValueError as exc:
@@ -34,6 +35,9 @@ def _validate_public_https_url(value: str) -> None:
             ascii_host = host.encode("idna").decode("ascii")
         except UnicodeError as err:
             raise ValueError("Nome de host inválido.") from err
+        # Comparar após o IDNA: "。" e letras de largura total viram ASCII.
+        if ascii_host == "localhost" or ascii_host.endswith(RESERVED_SUFFIXES):
+            raise ValueError("Hosts locais ou reservados não são permitidos.") from exc
         labels = ascii_host.split(".")
         label_pattern = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
         ipv4_component = re.compile(r"^(?:[0-9]+|0x[0-9a-f]+)$")

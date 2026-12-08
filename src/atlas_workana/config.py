@@ -22,6 +22,7 @@ class Settings:
 
     @classmethod
     def from_env(cls):
-        api_key = os.getenv("OPENAI_API_KEY")
+        # Variável vazia (como no .env.example) equivale a não configurada.
+        api_key = os.getenv("OPENAI_API_KEY", "").strip() or None
         model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
         return cls(api_key, model.strip() if isinstance(model, str) else model)

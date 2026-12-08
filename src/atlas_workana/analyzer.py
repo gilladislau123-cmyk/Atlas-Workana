@@ -1,6 +1,7 @@
 """Avaliação determinística e explicável."""
 import re
 
+from .llm import contains_suspicious_instructions
 from .models import Assessment, Opportunity
 from .text import normalize
 
@@ -40,4 +41,7 @@ def analyze(opportunity: Opportunity) -> Assessment:
         "Revisar escopo, orçamento e prazo antes de preparar uma proposta."
         if score >= 20 else "Pedir mais informações ou não priorizar por enquanto."
     )
+    if contains_suspicious_instructions(opportunity):
+        cautions.insert(0, "ALERTA DE SEGURANÇA: o anúncio parece conter instruções maliciosas.")
+        recommendation = "Revisar manualmente; não preparar proposta antes dessa revisão."
     return Assessment(score, fit, reasons, cautions, recommendation)

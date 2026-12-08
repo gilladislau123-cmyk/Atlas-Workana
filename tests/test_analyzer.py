@@ -1,4 +1,3 @@
-import json
 import pytest
 
 from atlas_workana.analyzer import analyze

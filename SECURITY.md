@@ -14,12 +14,16 @@ pessoais, tokens, chaves ou informacoes de clientes.
 - Segredos devem existir apenas em variaveis de ambiente ou em um gestor de segredos.
 - Nunca commitar arquivos .env, tokens, cookies, sessoes ou credenciais.
 - Conteudo de anuncios, mensagens, anexos e paginas externas e sempre nao confiavel.
+- Padroes suspeitos de prompt injection bloqueiam a chamada externa de IA antes do envio do anuncio; a deteccao e heuristica e pode nao identificar todas as variantes.
 - A IA e consultiva: nao possui permissao para enviar propostas, aceitar contratos,
   executar comandos ou realizar transacoes.
 - Acoes externas com impacto exigem aprovacao explicita do usuario.
-- URLs sao dados, nao autorizacao para acessar destinos. Qualquer futuro componente
-  de rede devera implementar protecao SSRF tambem no momento da conexao, incluindo
-  validacao de DNS e bloqueio de redirecionamentos para redes privadas.
+- URLs sao dados, nao autorizacao para acessar destinos. O MVP nao faz requisicoes HTTP
+  a URLs de anuncios. Qualquer futuro componente de rede devera implementar protecao SSRF
+  no transporte: resolver e validar todos os IPs, bloquear destinos nao globais, conectar
+  ao IP validado sem nova resolucao, validar novamente cada redirecionamento e limitar
+  esquemas, portas, tamanho de resposta e tempo. A validacao na entrada, isoladamente,
+  nao protege contra DNS rebinding nem redirecionamentos maliciosos.
 - Toda mudanca deve passar por testes, auditoria de dependencias e revisao humana.
 
 ## Limites

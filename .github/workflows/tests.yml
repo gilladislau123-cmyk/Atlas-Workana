@@ -1,9 +1,11 @@
-name: Testes do Atlas
+name: Testes e verificações de segurança do Atlas
 on:
   push:
     branches: [feat/atlas-mvp]
   pull_request:
     branches: [main]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -12,7 +14,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Instalar projeto e dependências de teste
-        run: python -m pip install -e '.[dev]'
+      - name: Instalar projeto e ferramentas de validação
+        run: python -m pip install --upgrade pip && python -m pip install -e '.[dev]' pip-audit bandit
       - name: Executar testes
         run: pytest -q
+      - name: Auditar dependências
+        run: pip-audit
+      - name: Análise estática de segurança
+        run: bandit -q -r src

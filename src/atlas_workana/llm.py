@@ -1,7 +1,6 @@
 """Integração opcional com OpenAI; anúncios são dados não confiáveis."""
 import json
 import re
-from urllib.parse import unquote, urlsplit, urlunsplit
 
 from .config import Settings
 from .models import Opportunity
@@ -30,18 +29,11 @@ _SUSPICIOUS_PATTERNS = (
 
 def contains_suspicious_instructions(opportunity: Opportunity) -> bool:
     fields = (opportunity.title, opportunity.description, *opportunity.required_skills,
-              unquote(opportunity.source_url or ""))
+              opportunity.source_url or "")
     return any(
         re.search(pattern, " ".join(re.sub(r"[\W_]+", " ", normalize(field)).split()))
         for field in fields for pattern in _SUSPICIOUS_PATTERNS
     )
-
-
-def _strip_url_secrets(url: str | None) -> str | None:
-    if url is None:
-        return None
-    parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
 
 
 def summarize_with_ai(opportunity: Opportunity, settings: Settings) -> str:
@@ -54,12 +46,14 @@ def summarize_with_ai(opportunity: Opportunity, settings: Settings) -> str:
         from openai import OpenAI, OpenAIError
     except ImportError as exc:
         raise RuntimeError('Instale com: pip install -e ".[openai]"') from exc
+
+    # A URL de origem é deliberadamente omitida: pode conter tokens no caminho,
+    # query string ou fragmento e não é necessária para a análise textual.
     payload = {
         "title": opportunity.title, "description": opportunity.description,
         "budget": opportunity.budget, "currency": opportunity.currency,
         "deadline_days": opportunity.deadline_days,
         "required_skills": opportunity.required_skills,
-        "source_url": _strip_url_secrets(opportunity.source_url),
     }
     try:
         client = OpenAI(api_key=settings.api_key, base_url="https://api.openai.com/v1",

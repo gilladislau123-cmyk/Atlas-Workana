@@ -36,6 +36,12 @@ def contains_suspicious_instructions(opportunity: Opportunity) -> bool:
 
 
 def summarize_with_ai(opportunity: Opportunity, settings: Settings) -> str:
+    # Bloqueia antes de transmitir o anuncio a qualquer servico externo.
+    if contains_suspicious_instructions(opportunity):
+        return (
+            "ALERTA DE SEGURANCA: o anuncio contem texto semelhante a uma tentativa "
+            "de manipulacao de instrucoes. A analise por IA foi bloqueada; revise manualmente."
+        )
     if not settings.api_key:
         raise RuntimeError("Configure OPENAI_API_KEY para habilitar a integracao de IA.")
     try:
@@ -74,9 +80,4 @@ def summarize_with_ai(opportunity: Opportunity, settings: Settings) -> str:
         raise RuntimeError("A IA nao retornou uma analise textual valida.")
     if len(content) > 12000:
         raise RuntimeError("A resposta da IA excedeu o limite de seguranca.")
-    if contains_suspicious_instructions(opportunity):
-        return (
-            "ALERTA DE SEGURANCA: o anuncio contem texto semelhante a uma tentativa "
-            "de manipulacao de instrucoes. Revise manualmente.\n\n" + content
-        )
     return content

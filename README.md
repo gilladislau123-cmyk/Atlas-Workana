@@ -1,54 +1,62 @@
 # Atlas-Workana
 
-Assistente operacional para apoiar a procura, analise, candidatura e execucao de trabalhos freelance na Workana.
+Assistente operacional para apoiar a procura, análise, candidatura e execução de trabalhos freelance na Workana.
 
 ## Objetivo
 
 Organizar um fluxo de trabalho consistente que ajude a identificar oportunidades adequadas ao perfil profissional do utilizador, preparar propostas de qualidade e acompanhar os trabalhos contratados.
 
-## Areas prioritarias
+## Áreas prioritárias
 
-- Gestao e controlo de stock
-- Inventario ciclico
-- Folhas de calculo e controlos em Excel
-- Indicadores de logistica
-- Relatorios operacionais
-- Organizacao e melhoria de processos
+- Gestão e controlo de stock
+- Inventário cíclico
+- Folhas de cálculo e controlos em Excel
+- Indicadores de logística
+- Relatórios operacionais
+- Organização e melhoria de processos
 
-Estas areas refletem a experiencia ja indicada pelo utilizador. Competencias adicionais so serao apresentadas como disponiveis depois de serem confirmadas.
+Estas áreas refletem a experiência já indicada pelo utilizador. Competências adicionais só serão apresentadas como disponíveis depois de serem confirmadas.
 
 ## Fluxo operacional
 
-1. **Prospeccao:** identificar oportunidades relevantes na Workana.
-2. **Analise:** avaliar requisitos, orcamento, prazo, esforco, riscos e adequacao.
-3. **Preparacao:** elaborar uma proposta clara e personalizada.
-4. **Aprovacao:** apresentar a proposta ao utilizador e aguardar autorizacao explicita.
-5. **Envio:** submeter a proposta apenas apos aprovacao.
-6. **Execucao:** apoiar a realizacao do trabalho apos contratacao.
-7. **Revisao e entrega:** verificar requisitos, qualidade e materiais finais.
+1. **Prospecção:** identificar oportunidades relevantes na Workana.
+2. **Análise:** avaliar requisitos, orçamento, prazo, esforço, riscos e adequação.
+3. **Preparação:** elaborar uma proposta clara e personalizada.
+4. **Aprovação:** apresentar a proposta ao utilizador e aguardar autorização explícita.
+5. **Envio:** submeter a proposta apenas após aprovação.
+6. **Execução:** apoiar a realização do trabalho após contratação.
+7. **Revisão e entrega:** verificar requisitos, qualidade e materiais finais.
 
-## Regra fundamental de autorizacao
+## Regra fundamental de autorização
 
-O Atlas pode pesquisar, analisar, preparar e recomendar. Nao pode enviar propostas, aceitar contratos, assumir compromissos, comunicar decisoes em nome do utilizador ou realizar acoes externas com impacto sem autorizacao explicita.
+O Atlas pode pesquisar, analisar, preparar e recomendar. Não pode enviar propostas, aceitar contratos, assumir compromissos, comunicar decisões em nome do utilizador ou realizar ações externas com impacto sem autorização explícita.
 
 Ver [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md).
 
-## Seguranca
+## Segurança
 
-Consulte [SECURITY.md](SECURITY.md). O MVP aplica validacao de entradas, limites de tamanho, configuracao de segredos por ambiente, analise de codigo e auditoria de dependencias. O conteudo de anuncios e tratado como nao confiavel. A IA nao recebe ferramentas nem permissao para agir externamente.
+Consulte [SECURITY.md](SECURITY.md). O MVP aplica validação de entradas, limites de tamanho, configuração de segredos por ambiente, análise de código e auditoria de dependências. O conteúdo de anúncios é tratado como não confiável. A IA não recebe ferramentas nem permissão para agir externamente.
 
-As URLs de origem aceitam apenas HTTPS publico e sao validadas como dados. Isso **nao** substitui protecao SSRF no ponto de conexao: qualquer futura integracao de rede deve revalidar DNS, IPs e redirecionamentos imediatamente antes de conectar.
+As URLs de origem aceitam apenas HTTPS público e são validadas como dados. Isso **não** substitui proteção SSRF no ponto de conexão: qualquer futura integração de rede deve revalidar DNS, IPs e redirecionamentos imediatamente antes de conectar.
 
-## Estrutura do repositorio
+## Estrutura do repositório
 
-- `docs/` — documentacao complementar
+- `docs/` — documentação complementar
 - `oportunidades/` — oportunidades identificadas e analisadas
-- `propostas/` — propostas em preparacao, aprovadas e enviadas
+- `propostas/` — propostas em preparação, aprovadas e enviadas
 - `clientes/` — acompanhamento de clientes e contratos
-- `projetos/` — execucao, entregas e revisoes
+- `projetos/` — execução, entregas e revisões
 - `relatorios/` — indicadores e resultados
 - `PLANO_DO_PROJETO.md` — fases e prioridades
-- `REGRAS_DE_AUTORIZACAO.md` — limites de atuacao e aprovacoes
+- `REGRAS_DE_AUTORIZACAO.md` — limites de atuação e aprovações
+
+## Princípios
+
+- Transparência sobre o que foi verificado e o que permanece incerto.
+- Nenhuma experiência, competência ou resultado será inventado.
+- Proteção de dados pessoais e informações de clientes.
+- Registo claro do estado de cada oportunidade e proposta.
+- Decisões comerciais e compromissos permanecem sob controlo do utilizador.
 
 ## Executar o MVP
 
@@ -58,4 +66,4 @@ pytest
 atlas analyze examples/opportunity.json
 ```
 
-A integracao com IA e opcional. O MVP nao faz login, recolha automatica na Workana nem envio de propostas.
+A integração com IA é opcional. O MVP não faz login, recolha automática na Workana nem envio de propostas.

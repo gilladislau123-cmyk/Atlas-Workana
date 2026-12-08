@@ -2,7 +2,7 @@ name: CodeQL Security Analysis
 
 on:
   push:
-    branches: [main, feat/atlas-mvp, feat/security-hardening]
+    branches: [main, feat/atlas-mvp, feat/security-hardening, feat/security-stabilization-v4]
   pull_request:
     branches: [main]
   schedule:
@@ -13,23 +13,19 @@ permissions:
   contents: read
   security-events: write
 
-concurrency:
-  group: codeql-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   analyze:
-    name: Analyze Python
+    name: Analyze Python and GitHub Actions
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3.39.3 # immutable release
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          languages: python
+          languages: python, actions
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3.39.3 # immutable release
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

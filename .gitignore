@@ -8,3 +8,15 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+# Dados de operação e de clientes: nunca versionar
+clientes/*
+!clientes/.gitkeep
+oportunidades/*
+!oportunidades/.gitkeep
+propostas/*
+!propostas/.gitkeep
+projetos/*
+!projetos/.gitkeep
+relatorios/*
+!relatorios/.gitkeep

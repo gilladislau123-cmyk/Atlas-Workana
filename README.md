@@ -67,3 +67,7 @@ atlas analyze examples/opportunity.json
 ```
 
 A integração com IA é opcional. O MVP não faz login, recolha automática na Workana nem envio de propostas.
+
+## Trava de aprovação
+
+`atlas_workana.approval.run_with_approval` mostra ação, destino, conteúdo e consequências e só executa depois que o código daquela ação é digitado em um terminal. Toda função futura de envio, entrega ou pagamento deve passar por ela. O registro fica em `relatorios/aprovacoes.jsonl`, ignorado pelo Git.

@@ -60,6 +60,7 @@ class Opportunity:
     deadline_days: int | None = None
     required_skills: list[str] = field(default_factory=list)
     source_url: str | None = None
+    estimated_hours: float | None = None
 
     def __post_init__(self):
         skills = self.required_skills if isinstance(self.required_skills, list) else []
@@ -82,6 +83,12 @@ class Opportunity:
             or self.deadline_days <= 0
         ):
             raise ValueError("Prazo deve ser inteiro positivo.")
+        if self.estimated_hours is not None and (
+            isinstance(self.estimated_hours, bool)
+            or not isinstance(self.estimated_hours, (int, float))
+            or not 0 < self.estimated_hours <= 10000
+        ):
+            raise ValueError("Horas estimadas devem ser número entre 0 e 10000.")
         if not isinstance(self.required_skills, list) or len(self.required_skills) > 100:
             raise ValueError("Competências devem ser lista com até 100 itens.")
         if any(not isinstance(s, str) or not s.strip() or len(s) > 100 for s in self.required_skills):
@@ -99,3 +106,7 @@ class Assessment:
     reasons: list[str]
     cautions: list[str]
     recommendation: str
+    breakdown: dict[str, int] = field(default_factory=dict)
+    matched_areas: list[str] = field(default_factory=list)
+    suggested_price: float | None = None
+    blocked: bool = False

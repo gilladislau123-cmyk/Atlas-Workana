@@ -2,7 +2,7 @@ name: Testes e verificações de segurança do Atlas
 
 on:
   push:
-    branches: [main, feat/atlas-mvp, feat/security-hardening, feat/security-stabilization-v4]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

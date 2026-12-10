@@ -1,0 +1,12 @@
+{
+  "name": "Gil",
+  "hourly_rate": 85,
+  "weekly_hours": 6,
+  "max_weekly_hours": 12,
+  "monthly_goal": 2000,
+  "currency": "BRL",
+  "experience": [
+    "experiência prática em logística e expedição numa fábrica têxtil",
+    "controle de estoque e inventário cíclico no dia a dia da operação"
+  ]
+}

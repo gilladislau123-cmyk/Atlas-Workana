@@ -8,3 +8,12 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+# Dados operacionais e pessoais (não versionar)
+perfil.json
+oportunidades/*
+!oportunidades/.gitkeep
+propostas/*
+!propostas/.gitkeep
+clientes/*
+!clientes/.gitkeep

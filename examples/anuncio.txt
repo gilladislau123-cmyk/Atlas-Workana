@@ -1,0 +1,6 @@
+Planilha de controle de estoque para loja de roupas
+Preciso de uma planilha em Excel para controlar entradas, saídas e saldo de cerca de 300 produtos.
+Também quero um relatório mensal com os itens mais vendidos e os que estão parados.
+Orçamento: R$ 600 - R$ 900
+Prazo de entrega: 2 semanas
+Habilidades: Excel, Controle de estoque

@@ -58,12 +58,51 @@ As URLs de origem aceitam apenas HTTPS público e são validadas como dados. Iss
 - Registo claro do estado de cada oportunidade e proposta.
 - Decisões comerciais e compromissos permanecem sob controlo do utilizador.
 
-## Executar o MVP
+## Como usar
 
 ```bash
 pip install -e ".[dev]"
-pytest
-atlas analyze examples/opportunity.json
+cp perfil.example.json perfil.json      # ajuste preço/hora, horas e experiência
 ```
 
-A integração com IA é opcional. O MVP não faz login, recolha automática na Workana nem envio de propostas.
+Fluxo de uma oportunidade:
+
+```bash
+# 1. Copie o texto do anúncio na Workana e cole num arquivo .txt
+atlas importar anuncio.txt --url https://www.workana.com/job/... -o op.json
+#    Confira op.json (título, orçamento, prazo) antes de seguir.
+
+# 2. Analise informando quantas horas você estima para o trabalho
+atlas analisar op.json --horas 10 --registrar
+
+# 3. Gere o rascunho da proposta (fica em propostas/, nada é enviado)
+atlas proposta op.json --horas 10 --id 1
+
+# 4. Revise os trechos [CONFIRMAR] e aprove (pede que digite APROVO)
+atlas aprovar 1
+
+# 5. Envie VOCÊ MESMO na Workana e registre o resultado
+atlas estado 1 enviada
+atlas estado 1 ganha --valor 850      # ou: atlas estado 1 perdida
+
+# Acompanhamento
+atlas listar
+atlas relatorio                       # conversão e quanto falta para a meta mensal
+```
+
+## Critérios de pontuação (0–100)
+
+| Critério | Pontos | Regra |
+|---|---|---|
+| Aderência às áreas | até 40 | 10 por área encontrada (estoque, inventário, logística, Excel, planilhas, relatórios, indicadores, expedição) |
+| Valor por hora | até 30 | orçamento ÷ horas estimadas vs. referência do perfil: ≥100% = 30, ≥75% = 20, ≥50% = 10, abaixo = 0 |
+| Prazo vs. capacidade | até 20 | cabe nas horas normais = 20; só com fim de semana dobrado = 12; não cabe = 0 |
+| Clareza do escopo | até 10 | descrição detalhada (5) + entregáveis mencionados (5) |
+
+Sem nenhuma aderência, a pontuação é 0. **Alta** ≥ 70, **Média** ≥ 45, **Baixa** abaixo disso. Dados em falta recebem pontuação parcial e aparecem como pontos de atenção.
+
+## Integração com a Workana
+
+Por decisão de arquitetura, o Atlas **não** faz login, recolha automática nem envio na Workana: isso violaria os termos da plataforma e arriscaria a conta. A entrada é o texto copiado do anúncio; a saída é um rascunho que o utilizador revê, aprova e envia manualmente. `perfil.json`, o histórico e as propostas ficam fora do Git (`.gitignore`), pois contêm dados de clientes.
+
+A integração com IA (`llm.py`) continua opcional.

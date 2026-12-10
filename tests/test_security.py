@@ -63,14 +63,15 @@ def test_cli_fails_cleanly(tmp_path, monkeypatch, capsys, content):
 
 def test_cli_accepts_bom(tmp_path, monkeypatch, capsys):
     run_cli(tmp_path, monkeypatch, b'\xef\xbb\xbf{"title":"Excel","description":"b"}')
-    assert '"score": 20' in capsys.readouterr().out
+    assert '"aderencia": 10' in capsys.readouterr().out
 
 
 def test_analyzer_matching():
     assert analyze(job(description="Excelente trabalho")).score == 0
-    assert analyze(job(description="Logística logistica")).score == 20
-    assert analyze(job(required_skills=["Excel"])).score == 20
-    assert analyze(job(title="Gestão de inventário", description="indicadores logísticos")).score == 40
+    assert analyze(job(description="Logística logistica")).breakdown["aderencia"] == 10
+    assert analyze(job(required_skills=["Excel"])).breakdown["aderencia"] == 10
+    result = analyze(job(title="Gestão de inventário", description="indicadores logísticos"))
+    assert set(result.matched_areas) == {"inventário", "logística", "indicadores"}
 
 
 def fake_openai(monkeypatch, seen, finish="stop", fail=False):

@@ -116,6 +116,8 @@ Os indicadores só devem ser calculados a partir de registos reais, sem estimar 
 - O processo poupa tempo sem retirar o controlo ao utilizador.
 - A qualidade e a fiabilidade são priorizadas em vez do volume de candidaturas.
 
-## 8. Próxima prioridade
+## 8. Estado atual
 
-Depois da estrutura inicial, preparar modelos simples para registar oportunidades e propostas. Validar esses modelos com o utilizador antes de os adotar como padrão.
+Etapas 1 a 3 implementadas na CLI: importação do anúncio, pontuação com critérios definidos (ver README), rascunho de proposta, aprovação explícita, histórico e relatório com meta mensal. Etapa 4 decidida: sem automação na Workana; entrada manual do anúncio e envio sempre feito pelo utilizador.
+
+Próximos passos: usar com anúncios reais durante algumas semanas e calibrar pesos, áreas e referência de preço com base nos resultados registados.

@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
 .env
 .env.*
 !.env.example
@@ -9,11 +11,15 @@ dist/
 build/
 *.egg-info/
 
-# Dados operacionais e pessoais (não versionar)
-perfil.json
-oportunidades/*
-!oportunidades/.gitkeep
-propostas/*
-!propostas/.gitkeep
-clientes/*
-!clientes/.gitkeep
+# Perfil, dados operacionais e informações de clientes: nunca versionar
+/perfil.json
+/clientes/*
+!/clientes/.gitkeep
+/oportunidades/*
+!/oportunidades/.gitkeep
+/propostas/*
+!/propostas/.gitkeep
+/projetos/*
+!/projetos/.gitkeep
+/relatorios/*
+!/relatorios/.gitkeep

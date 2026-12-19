@@ -1,12 +1,4 @@
-"""Avaliação determinística e explicável.
-
-Pontuação de 0 a 100:
-  - Aderência às áreas confirmadas ..... até 40 (10 por área encontrada)
-  - Valor por hora vs. referência ...... até 30
-  - Prazo vs. capacidade semanal ....... até 20
-  - Clareza do escopo .................. até 10
-Sem nenhuma aderência a pontuação total é 0: o trabalho está fora do perfil.
-"""
+"""Avaliação determinística e explicável."""
 import re
 
 from .llm import contains_suspicious_instructions
@@ -24,16 +16,13 @@ AREAS = {
     "indicadores": r"indicadores|kpis?",
     "expedição": r"expedicao|separacao de pedidos|armazem|almoxarifado",
 }
-
 DELIVERABLE_HINTS = r"\b(?:entregave(?:l|is)|entregar|entrega|modelo|dashboard|relatorio|planilha|manual|procedimento)\b"
-
 FIT_HIGH, FIT_MEDIUM = 70, 45
+CURRENCY_SYMBOLS = {"BRL": "R$", "USD": "US$", "EUR": "€"}
 
 
 def matched_areas(opportunity: Opportunity) -> list[str]:
-    text = normalize(" | ".join(
-        (opportunity.title, opportunity.description, *opportunity.required_skills)
-    ))
+    text = normalize(" | ".join((opportunity.title, opportunity.description, *opportunity.required_skills)))
     return [area for area, pattern in AREAS.items() if re.search(rf"\b(?:{pattern})\b", text)]
 
 
@@ -45,14 +34,15 @@ def _value_points(opp: Opportunity, profile: Profile, reasons, cautions) -> int:
         cautions.append("Orçamento precisa ser confirmado.")
         return 5
     if opp.currency != profile.currency:
-        cautions.append(f"Orçamento em {opp.currency}; converta para {profile.currency} antes de comparar.")
+        cautions.append(f"Orçamento em {opp.currency} e perfil em {profile.currency}; não comparar sem cotação atualizada.")
         return 15
     if opp.estimated_hours is None:
         cautions.append("Horas estimadas não informadas; valor por hora não pode ser calculado.")
         return 15
     rate = opp.budget / opp.estimated_hours
     ratio = rate / profile.hourly_rate
-    text = f"Valor por hora estimado: R$ {rate:.2f} (referência R$ {profile.hourly_rate:.2f})."
+    symbol = CURRENCY_SYMBOLS[opp.currency]
+    text = f"Valor por hora estimado: {symbol} {rate:.2f} (referência {symbol} {profile.hourly_rate:.2f})."
     if ratio >= 1:
         reasons.append(text)
         return 30
@@ -79,9 +69,7 @@ def _deadline_points(opp: Opportunity, profile: Profile, reasons, cautions) -> i
     if opp.estimated_hours <= maximum:
         cautions.append(f"Só cabe usando horas extra no fim de semana (~{maximum:.0f} h até o prazo).")
         return 12
-    cautions.append(
-        f"Prazo inviável: {opp.estimated_hours:g} h estimadas para ~{maximum:.0f} h disponíveis."
-    )
+    cautions.append(f"Prazo inviável: {opp.estimated_hours:g} h estimadas para ~{maximum:.0f} h disponíveis.")
     return 0
 
 
@@ -99,7 +87,7 @@ def _clarity_points(opp: Opportunity, cautions) -> int:
 
 
 def suggested_price(opp: Opportunity, profile: Profile) -> float | None:
-    if opp.estimated_hours is None:
+    if opp.estimated_hours is None or opp.currency != profile.currency:
         return None
     return round(opp.estimated_hours * profile.hourly_rate, 2)
 
@@ -109,7 +97,6 @@ def analyze(opportunity: Opportunity, profile: Profile | None = None) -> Assessm
     areas = matched_areas(opportunity)
     reasons = [f"Correspondência encontrada: {area}." for area in areas]
     cautions: list[str] = []
-
     breakdown = {
         "aderencia": min(40, len(areas) * 10),
         "valor_hora": _value_points(opportunity, profile, reasons, cautions),
@@ -121,7 +108,6 @@ def analyze(opportunity: Opportunity, profile: Profile | None = None) -> Assessm
     else:
         score = 0
         cautions.insert(0, "Nenhuma correspondência clara com as áreas prioritárias foi encontrada.")
-
     fit = "Alta" if score >= FIT_HIGH else "Média" if score >= FIT_MEDIUM else "Baixa"
     if fit == "Alta":
         recommendation = "Preparar proposta (atlas proposta) e revisar antes de aprovar."
@@ -129,7 +115,6 @@ def analyze(opportunity: Opportunity, profile: Profile | None = None) -> Assessm
         recommendation = "Esclarecer os pontos de atenção com o cliente antes de preparar proposta."
     else:
         recommendation = "Não priorizar por enquanto, ou pedir mais informações."
-
     blocked = contains_suspicious_instructions(opportunity)
     if blocked:
         cautions.insert(0, "ALERTA DE SEGURANÇA: o anúncio parece conter instruções maliciosas.")

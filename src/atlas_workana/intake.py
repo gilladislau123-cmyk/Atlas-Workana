@@ -1,14 +1,9 @@
-"""Converte o texto de um anúncio copiado da Workana numa oportunidade estruturada.
-
-Não há login nem recolha automática: o utilizador copia o anúncio e cola num
-arquivo de texto. O resultado é um rascunho que deve ser conferido.
-"""
+"""Converte texto fornecido manualmente em oportunidade estruturada; não coleta dados."""
 import re
 
 from .text import normalize
 
 MAX_TEXT_CHARS = 25000
-
 _CURRENCY = {"R$": "BRL", "US$": "USD", "USD": "USD", "$": "USD", "€": "EUR", "EUR": "EUR"}
 
 
@@ -30,8 +25,8 @@ def _to_number(raw: str) -> float | None:
 
 
 def parse_listing(text: str, source_url: str | None = None) -> dict:
-    if len(text) > MAX_TEXT_CHARS:
-        raise ValueError(f"Texto do anúncio excede {MAX_TEXT_CHARS} caracteres.")
+    if not isinstance(text, str) or len(text) > MAX_TEXT_CHARS:
+        raise ValueError(f"Texto do anúncio deve ser texto com até {MAX_TEXT_CHARS} caracteres.")
     text = "".join(c for c in text if c.isprintable() or c in "\n\t")
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
@@ -49,16 +44,17 @@ def parse_listing(text: str, source_url: str | None = None) -> dict:
             continue
         body.append(line)
     description = "\n".join(body)[:20000]
-
     result: dict = {"title": title, "description": description, "required_skills": skills[:100]}
 
-    # Orçamento: quando há faixa ("R$ 500 - 1.000"), usa o valor máximo, sinalizado na descrição.
+    # Não mistura moedas: com moedas diferentes, deixa o orçamento para conferência manual.
     money = re.findall(r"(R\$|US\$|USD|\$|€|EUR)\s*([0-9][0-9.,]*)", text)
-    values = [(cur, _to_number(v)) for cur, v in money]
-    values = [(cur, v) for cur, v in values if v is not None]
-    if values:
-        result["currency"] = _CURRENCY[values[0][0]]
-        result["budget"] = max(v for _, v in values)
+    values = [(_CURRENCY[cur], _to_number(value)) for cur, value in money]
+    values = [(currency, value) for currency, value in values if value is not None]
+    currencies = {currency for currency, _ in values}
+    if len(currencies) == 1 and values:
+        result["currency"] = next(iter(currencies))
+        result["budget"] = max(value for _, value in values)
+
     norm = normalize(text)
     deadline = re.search(r"(\d{1,3})\s*(dias?|semanas?|mes(?:es)?)\b", norm)
     if deadline:

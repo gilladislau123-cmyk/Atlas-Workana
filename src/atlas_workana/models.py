@@ -5,9 +5,8 @@ from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 MAX_BUDGET = 10**12
-RESERVED_SUFFIXES = (
-    ".localhost", ".local", ".internal", ".test", ".invalid", ".lan", ".home.arpa",
-)
+SUPPORTED_CURRENCIES = {"BRL", "USD", "EUR"}
+RESERVED_SUFFIXES = (".localhost", ".local", ".internal", ".test", ".invalid", ".lan", ".home.arpa")
 NAT64 = ipaddress.ip_network("64:ff9b::/96")
 
 
@@ -35,15 +34,12 @@ def _validate_public_https_url(value: str) -> None:
             ascii_host = host.encode("idna").decode("ascii")
         except UnicodeError as err:
             raise ValueError("Nome de host inválido.") from err
-        # Comparar após o IDNA: "。" e letras de largura total viram ASCII.
         if ascii_host == "localhost" or ascii_host.endswith(RESERVED_SUFFIXES):
             raise ValueError("Hosts locais ou reservados não são permitidos.") from exc
         labels = ascii_host.split(".")
         label_pattern = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
         ipv4_component = re.compile(r"^(?:[0-9]+|0x[0-9a-f]+)$")
-        noncanonical_ipv4 = len(labels) <= 4 and all(
-            ipv4_component.fullmatch(label) for label in labels
-        )
+        noncanonical_ipv4 = len(labels) <= 4 and all(ipv4_component.fullmatch(label) for label in labels)
         if len(labels) < 2 or any(not label_pattern.fullmatch(label) for label in labels) or noncanonical_ipv4:
             raise ValueError("Nome de host inválido ou IP não canônico.") from exc
     else:
@@ -76,8 +72,8 @@ class Opportunity:
             or not 0 <= self.budget <= MAX_BUDGET
         ):
             raise ValueError("Orçamento deve ser numérico, entre 0 e 1 trilhão.")
-        if not isinstance(self.currency, str) or not re.fullmatch(r"[A-Z]{3}", self.currency):
-            raise ValueError("Moeda deve ser código ISO de três letras maiúsculas.")
+        if self.currency not in SUPPORTED_CURRENCIES:
+            raise ValueError("Moeda deve ser BRL, USD ou EUR.")
         if self.deadline_days is not None and (
             isinstance(self.deadline_days, bool) or not isinstance(self.deadline_days, int)
             or self.deadline_days <= 0

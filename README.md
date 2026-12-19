@@ -1,108 +1,71 @@
 # Atlas-Workana
 
-Assistente operacional para apoiar a procura, análise, candidatura e execução de trabalhos freelance na Workana.
+Assistente operacional para apoiar a avaliação de oportunidades freelance, preparação de propostas e acompanhamento de trabalhos, sem automatizar o acesso às plataformas.
 
-## Objetivo
+## Objetivo e áreas prioritárias
 
-Organizar um fluxo de trabalho consistente que ajude a identificar oportunidades adequadas ao perfil profissional do utilizador, preparar propostas de qualidade e acompanhar os trabalhos contratados.
-
-## Áreas prioritárias
-
-- Gestão e controlo de stock
-- Inventário cíclico
-- Folhas de cálculo e controlos em Excel
-- Indicadores de logística
-- Relatórios operacionais
+- Gestão e controlo de estoque e inventário cíclico
+- Folhas de cálculo e controlos em Excel/Google Sheets
+- Indicadores logísticos e relatórios operacionais
 - Organização e melhoria de processos
 
-Estas áreas refletem a experiência já indicada pelo utilizador. Competências adicionais só serão apresentadas como disponíveis depois de serem confirmadas.
+Competências adicionais só serão apresentadas como disponíveis depois de confirmadas.
 
 ## Fluxo operacional
 
-1. **Prospecção:** identificar oportunidades relevantes na Workana.
-2. **Análise:** avaliar requisitos, orçamento, prazo, esforço, riscos e adequação.
-3. **Preparação:** elaborar uma proposta clara e personalizada.
-4. **Aprovação:** apresentar a proposta ao utilizador e aguardar autorização explícita.
-5. **Envio:** submeter a proposta apenas após aprovação.
-6. **Execução:** apoiar a realização do trabalho após contratação.
-7. **Revisão e entrega:** verificar requisitos, qualidade e materiais finais.
+1. O utilizador consulta a plataforma e fornece manualmente os dados do anúncio.
+2. O Atlas valida e analisa requisitos, orçamento, prazo, esforço, riscos e adequação.
+3. O Atlas prepara um rascunho de proposta.
+4. O utilizador revisa e aprova cada proposta individualmente.
+5. O utilizador envia manualmente na plataforma.
+6. O Atlas pode apoiar a execução, revisão e controle financeiro.
 
-## Regra fundamental de autorização
+## Autorização e limites de integração
 
-O Atlas pode pesquisar, analisar, preparar e recomendar. Não pode enviar propostas, aceitar contratos, assumir compromissos, comunicar decisões em nome do utilizador ou realizar ações externas com impacto sem autorização explícita.
+O Atlas não pode enviar propostas, aceitar contratos, assumir compromissos, comunicar decisões em nome do utilizador, entregar ficheiros ou efetuar pagamentos. Não usar scraping, crawling, mineração de dados, robôs, automação de navegador, login automatizado, endpoints privados ou credenciais de sessão.
 
-Ver [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md).
+Consulte [REGRAS_DE_AUTORIZACAO.md](REGRAS_DE_AUTORIZACAO.md), [INTEGRACAO_WORKANA.md](INTEGRACAO_WORKANA.md) e [SECURITY.md](SECURITY.md).
 
 ## Segurança
 
-Consulte [SECURITY.md](SECURITY.md). O MVP aplica validação de entradas, limites de tamanho, configuração de segredos por ambiente, análise de código e auditoria de dependências. O conteúdo de anúncios é tratado como não confiável. A IA não recebe ferramentas nem permissão para agir externamente.
+O conteúdo de anúncios é entrada não confiável. A validação de URL não autoriza conexões: qualquer integração de rede futura deve revalidar DNS, IPs e redirecionamentos imediatamente antes de conectar. A integração opcional com IA não recebe ferramentas nem permissão para agir externamente.
 
-As URLs de origem aceitam apenas HTTPS público e são validadas como dados. Isso **não** substitui proteção SSRF no ponto de conexão: qualquer futura integração de rede deve revalidar DNS, IPs e redirecionamentos imediatamente antes de conectar.
-
-## Estrutura do repositório
-
-- `docs/` — documentação complementar
-- `oportunidades/` — oportunidades identificadas e analisadas
-- `propostas/` — propostas em preparação, aprovadas e enviadas
-- `clientes/` — acompanhamento de clientes e contratos
-- `projetos/` — execução, entregas e revisões
-- `relatorios/` — indicadores e resultados
-- `PLANO_DO_PROJETO.md` — fases e prioridades
-- `REGRAS_DE_AUTORIZACAO.md` — limites de atuação e aprovações
-
-## Princípios
-
-- Transparência sobre o que foi verificado e o que permanece incerto.
-- Nenhuma experiência, competência ou resultado será inventado.
-- Proteção de dados pessoais e informações de clientes.
-- Registo claro do estado de cada oportunidade e proposta.
-- Decisões comerciais e compromissos permanecem sob controlo do utilizador.
+Dados pessoais, perfil, oportunidades, propostas, clientes, projetos e relatórios ficam fora do Git por meio do .gitignore. O arquivo perfil.example.json usa placeholders genéricos.
 
 ## Como usar
 
 ```bash
 pip install -e ".[dev]"
-cp perfil.example.json perfil.json      # ajuste preço/hora, horas e experiência
+cp perfil.example.json perfil.json
+pytest
 ```
 
-Fluxo de uma oportunidade:
+Fluxo de uma oportunidade (entrada manual):
 
 ```bash
-# 1. Copie o texto do anúncio na Workana e cole num arquivo .txt
 atlas importar anuncio.txt --url https://www.workana.com/job/... -o op.json
-#    Confira op.json (título, orçamento, prazo) antes de seguir.
-
-# 2. Analise informando quantas horas você estima para o trabalho
+# Confira título, orçamento, moeda e prazo.
 atlas analisar op.json --horas 10 --registrar
-
-# 3. Gere o rascunho da proposta (fica em propostas/, nada é enviado)
 atlas proposta op.json --horas 10 --id 1
-
-# 4. Revise os trechos [CONFIRMAR] e aprove (pede que digite APROVO)
 atlas aprovar 1
-
-# 5. Envie VOCÊ MESMO na Workana e registre o resultado
+# Envie VOCÊ MESMO na plataforma e registre o resultado:
 atlas estado 1 enviada
-atlas estado 1 ganha --valor 850      # ou: atlas estado 1 perdida
-
-# Acompanhamento
+atlas estado 1 ganha --valor 850
 atlas listar
-atlas relatorio                       # conversão e quanto falta para a meta mensal
+atlas relatorio
 ```
 
 ## Critérios de pontuação (0–100)
 
 | Critério | Pontos | Regra |
-|---|---|---|
-| Aderência às áreas | até 40 | 10 por área encontrada (estoque, inventário, logística, Excel, planilhas, relatórios, indicadores, expedição) |
-| Valor por hora | até 30 | orçamento ÷ horas estimadas vs. referência do perfil: ≥100% = 30, ≥75% = 20, ≥50% = 10, abaixo = 0 |
-| Prazo vs. capacidade | até 20 | cabe nas horas normais = 20; só com fim de semana dobrado = 12; não cabe = 0 |
-| Clareza do escopo | até 10 | descrição detalhada (5) + entregáveis mencionados (5) |
+|---|---:|---|
+| Aderência às áreas | até 40 | 10 por área prioritária encontrada |
+| Valor por hora | até 30 | Orçamento dividido pelas horas, comparado à referência do perfil e somente na mesma moeda |
+| Prazo vs. capacidade | até 20 | Considera disponibilidade normal e máxima |
+| Clareza do escopo | até 10 | Descrição e entregáveis |
 
-Sem nenhuma aderência, a pontuação é 0. **Alta** ≥ 70, **Média** ≥ 45, **Baixa** abaixo disso. Dados em falta recebem pontuação parcial e aparecem como pontos de atenção.
+Sem nenhuma aderência, a pontuação é 0. Alta ≥ 70, Média ≥ 45, Baixa abaixo disso. Moedas suportadas para comparação e propostas: BRL, USD e EUR. Não há conversão cambial automática; moedas diferentes não são comparadas e o preço fica pendente de confirmação.
 
-## Integração com a Workana
+## Estado do MVP
 
-Por decisão de arquitetura, o Atlas **não** faz login, recolha automática nem envio na Workana: isso violaria os termos da plataforma e arriscaria a conta. A entrada é o texto copiado do anúncio; a saída é um rascunho que o utilizador revê, aprova e envia manualmente. `perfil.json`, o histórico e as propostas ficam fora do Git (`.gitignore`), pois contêm dados de clientes.
-
-A integração com IA (`llm.py`) continua opcional.
+A CLI permite importar texto colado, analisar, gerar rascunhos, registrar estados e gerar relatórios. Não acessa contas privadas nem envia propostas. A pesquisa automatizada de plataformas e conectores oficiais ainda não está implementada.

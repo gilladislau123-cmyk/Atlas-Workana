@@ -1,27 +1,21 @@
-"""Perfil do freelancer: referência de preço, capacidade e experiência confirmada.
-
-Os valores padrão vêm do plano comercial do utilizador. Podem ser substituídos
-por um arquivo ``perfil.json`` (fora do controle de versão) com os mesmos campos.
-"""
+"""Perfil do freelancer: valores pessoais devem ficar em perfil.json, ignorado pelo Git."""
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
 MAX_PROFILE_BYTES = 64 * 1024
+SUPPORTED_CURRENCIES = {"BRL", "USD", "EUR"}
 
 
 @dataclass(frozen=True)
 class Profile:
-    name: str = "Gil"
-    hourly_rate: float = 85.0          # referência em BRL por hora
-    weekly_hours: float = 6.0          # disponibilidade normal
-    max_weekly_hours: float = 12.0     # dobrando o horário nos fins de semana
-    monthly_goal: float = 2000.0       # meta de faturamento mensal em BRL
+    name: str = "Seu nome"
+    hourly_rate: float = 85.0
+    weekly_hours: float = 6.0
+    max_weekly_hours: float = 12.0
+    monthly_goal: float = 2000.0
     currency: str = "BRL"
-    experience: list[str] = field(default_factory=lambda: [
-        "experiência prática em logística e expedição numa fábrica têxtil",
-        "controle de estoque e inventário cíclico no dia a dia da operação",
-    ])
+    experience: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         for name in ("hourly_rate", "weekly_hours", "max_weekly_hours", "monthly_goal"):
@@ -32,6 +26,8 @@ class Profile:
             raise ValueError("Perfil: 'max_weekly_hours' não pode ser menor que 'weekly_hours'.")
         if not isinstance(self.name, str) or not 0 < len(self.name.strip()) <= 100:
             raise ValueError("Perfil: 'name' inválido.")
+        if self.currency not in SUPPORTED_CURRENCIES:
+            raise ValueError("Perfil: moeda deve ser BRL, USD ou EUR.")
         if not isinstance(self.experience, list) or len(self.experience) > 30 or any(
             not isinstance(item, str) or not item.strip() or len(item) > 300 for item in self.experience
         ):

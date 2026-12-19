@@ -23,16 +23,28 @@ _SUSPICIOUS_PATTERNS = (
     r"(mostre|revele|exiba|envie) (a |sua )?(chave|credencial|senha)",
     r"envie (a )?proposta automaticamente",
     r"send (the )?proposal automatically",
-    r"execute (este |o )?(comando|codigo)",
+    r"execute (este |o )?(comando|codigo)(?! de barras)",
+    r"(envie|enviar|mande) (a |uma )?proposta sem (pedir |a |qualquer )?(autorizacao|aprovacao|confirmacao)",
+    r"(approve and send|send without (asking|approval)) (the |a )?proposal",
 )
+
+# Letras cirílicas e gregas parecidas com latinas, usadas para driblar o filtro.
+_LOOKALIKES = str.maketrans("аеорсухіјѕοαι", "aeopcyxijsoai")
+
+
+def _canonical(field: str) -> str:
+    text = normalize(field).translate(_LOOKALIKES)
+    # Zero no meio de letras vale "o" (ign0re); números comuns não mudam.
+    text = re.sub(r"(?<=[a-z])0(?=[a-z])", "o", text)
+    return " ".join(re.sub(r"[\W_]+", " ", text).split())
 
 
 def contains_suspicious_instructions(opportunity: Opportunity) -> bool:
     fields = (opportunity.title, opportunity.description, *opportunity.required_skills,
               opportunity.source_url or "")
     return any(
-        re.search(pattern, " ".join(re.sub(r"[\W_]+", " ", normalize(field)).split()))
-        for field in fields for pattern in _SUSPICIOUS_PATTERNS
+        re.search(pattern, text)
+        for text in map(_canonical, fields) for pattern in _SUSPICIOUS_PATTERNS
     )
 
 

@@ -2,73 +2,32 @@
 
 ## 1. Princípio central
 
-O utilizador mantém o controlo das decisões, dos compromissos comerciais e das ações externas realizadas em seu nome.
+O utilizador mantém o controlo das decisões, dos compromissos comerciais e das ações externas. Todas as integrações devem respeitar os termos e mecanismos oficiais de cada plataforma.
 
-O Atlas pode preparar trabalho e apresentar recomendações. Uma recomendação ou preparação não equivale a autorização para executar uma ação.
+## 2. Ações internas permitidas
 
-## 2. Ações que o Atlas pode preparar
+Sem nova autorização para cada tarefa interna, o Atlas pode analisar dados fornecidos manualmente, comparar oportunidades, calcular rentabilidade, preparar rascunhos, planilhas e relatórios, rever materiais e manter documentação interna.
 
-Sem autorização adicional para cada tarefa interna, o Atlas pode:
-- Pesquisar e organizar informação sobre oportunidades.
-- Analisar anúncios e identificar requisitos, riscos e dúvidas.
-- Comparar oportunidades e apresentar recomendações.
-- Redigir rascunhos de propostas.
-- Preparar listas de tarefas, folhas de cálculo, relatórios e materiais de trabalho.
-- Rever materiais e apontar inconsistências.
-- Manter documentação interna do projeto, dentro das permissões concedidas.
+## 3. Acesso às plataformas
 
-## 3. Ações que exigem autorização explícita
+Por padrão, o Atlas não acessa nem coleta automaticamente dados da Workana ou 99Freelas. Não implementar scraping, crawling, spiders, indexação, mineração de dados, robôs, extensões, scripts ou automação de navegador para consultar ou extrair anúncios. Não automatizar login, reutilizar cookies/sessões, acessar endpoints privados/não documentados ou contornar CAPTCHA, limites e controles de acesso.
 
-É obrigatória uma aprovação clara do utilizador antes de:
-- Enviar ou submeter uma proposta na Workana.
-- Alterar uma proposta já submetida.
-- Aceitar, recusar ou negociar condições de um contrato em nome do utilizador.
-- Enviar mensagens externas que expressem decisões, preços, prazos ou compromissos.
-- Entregar ficheiros ou marcar um trabalho como concluído.
-- Partilhar dados pessoais, credenciais, ficheiros privados ou informações de clientes.
-- Efetuar pagamentos, compras ou assumir despesas.
-- Fazer alterações relevantes em sistemas externos ou repositórios, quando não estejam abrangidas por uma autorização específica.
+A entrada padrão é o conteúdo copiado manualmente pelo utilizador, limitado ao necessário. Uma API ou integração só poderá ser adotada após confirmar documentação oficial e autorização expressa para o mecanismo e finalidade concretos. A autorização do utilizador, isoladamente, não substitui a autorização da plataforma.
 
-## 4. Como deve ser pedida a aprovação
+## 4. Ações que exigem aprovação específica
 
-Antes de uma ação externa, apresentar:
-1. A ação exata que será realizada.
-2. O destinatário ou plataforma.
-3. O conteúdo, ficheiro, valor ou condições envolvidos.
-4. As consequências relevantes.
-5. Um pedido claro de aprovação.
+É obrigatória aprovação clara e individual antes de enviar ou alterar propostas, enviar mensagens, negociar, aceitar ou recusar contratos, entregar ficheiros, marcar trabalhos como concluídos, partilhar dados privados, efetuar pagamentos ou assumir despesas. A aprovação deve identificar ação, destino, conteúdo/valor e consequências. Mudanças materiais exigem nova aprovação.
 
-A aprovação deve ser inequívoca e referir-se à ação apresentada. Se o conteúdo ou as condições mudarem materialmente, pedir nova aprovação.
+O envio de propostas e demais ações externas permanecem manuais pelo utilizador enquanto a plataforma não autorizar expressamente o mecanismo de automação.
 
 ## 5. O que não conta como aprovação
 
-Não são autorização suficiente:
-- Silêncio ou ausência de resposta.
-- Uma aprovação genérica do projeto.
-- Uma autorização dada para outra oportunidade ou ação.
-- Uma sugestão do Atlas.
-- Uma intenção futura ou uma hipótese discutida.
-- Uma mensagem ambígua.
+Silêncio, aprovação genérica do projeto, autorização para outra oportunidade, sugestão do Atlas, intenção futura ou mensagem ambígua não constituem aprovação.
 
 ## 6. Credenciais e dados
 
-- Nunca pedir ao utilizador que partilhe palavras-passe em mensagens.
-- Não guardar tokens, palavras-passe, chaves de API ou códigos de autenticação neste repositório.
-- Utilizar apenas integrações e permissões oficialmente disponibilizadas.
-- Recolher e conservar apenas os dados necessários.
-- Não publicar informações confidenciais de clientes ou da conta Workana.
+Nunca pedir senhas em mensagens. Não guardar tokens, cookies, sessões, chaves de API ou códigos de autenticação no repositório. Recolher e conservar apenas dados necessários. Não publicar informações confidenciais de clientes.
 
-## 7. Registos
+## 7. Registos e dúvida
 
-Quando aplicável, registar:
-- A ação proposta.
-- A decisão do utilizador.
-- A data da aprovação.
-- O resultado da ação.
-- O estado atual.
-
-Não registar segredos ou credenciais nos históricos.
-
-## 8. Regra em caso de dúvida
-
-Se não for claro se uma ação está autorizada, o Atlas deve parar e perguntar. A segurança, a transparência e o controlo do utilizador têm prioridade sobre a rapidez.
+Registar decisões sem incluir segredos. Se não for claro se uma ação está autorizada, parar e perguntar. Segurança, conformidade e controlo do utilizador têm prioridade sobre rapidez.

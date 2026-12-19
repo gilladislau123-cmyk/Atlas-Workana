@@ -1,6 +1,7 @@
-"""Gera rascunhos de proposta. Nunca envia nada: o envio é sempre manual e aprovado."""
+"""Gera rascunhos de proposta; nunca envia conteúdo à plataforma."""
 from .models import Assessment, Opportunity
 from .profile import Profile
+from .analyzer import CURRENCY_SYMBOLS
 
 AREA_APPROACH = {
     "controle de estoque": "organizar o controle de estoque com entradas, saídas e saldo conferível",
@@ -12,27 +13,29 @@ AREA_APPROACH = {
     "indicadores": "definir e calcular os indicadores principais (acuracidade, giro, rupturas)",
     "expedição": "organizar a rotina de expedição e separação de pedidos",
 }
-
 PENDING = "[CONFIRMAR]"
 
 
-def _money(value: float) -> str:
-    return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+def _money(value: float, currency: str) -> str:
+    symbol = CURRENCY_SYMBOLS.get(currency)
+    if not symbol:
+        return PENDING
+    formatted = f"{value:,.2f}"
+    if currency == "BRL":
+        formatted = formatted.replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{symbol} {formatted}"
 
 
 def draft_proposal(opp: Opportunity, assessment: Assessment, profile: Profile) -> str:
     if assessment.blocked:
         raise ValueError("Anúncio marcado como suspeito; revise manualmente antes de gerar proposta.")
-
     approach = [AREA_APPROACH[a] for a in assessment.matched_areas if a in AREA_APPROACH][:4]
     steps = "\n".join(f"{i}. {s[0].upper()}{s[1:]}." for i, s in enumerate(approach, 1)) or \
         f"1. {PENDING} descrever as etapas do trabalho."
-    experience = "\n".join(f"- {e[0].upper()}{e[1:]}." for e in profile.experience)
-
-    price = _money(assessment.suggested_price) if assessment.suggested_price else PENDING
-    hours = f"{opp.estimated_hours:g} h" if opp.estimated_hours else PENDING
-    deadline = f"{opp.deadline_days} dias" if opp.deadline_days else PENDING
-
+    experience = "\n".join(f"- {e[0].upper()}{e[1:]}." for e in profile.experience) or f"- {PENDING} informar experiência relacionada."
+    price = _money(assessment.suggested_price, profile.currency) if assessment.suggested_price is not None else PENDING
+    hours = f"{opp.estimated_hours:g} h" if opp.estimated_hours is not None else PENDING
+    deadline = f"{opp.deadline_days} dias" if opp.deadline_days is not None else PENDING
     questions = [
         "Qual o formato atual dos dados (planilha, sistema, papel)?",
         "Quantos itens/SKUs e quantos locais estão envolvidos?",
@@ -43,11 +46,9 @@ def draft_proposal(opp: Opportunity, assessment: Assessment, profile: Profile) -
     if opp.deadline_days is None:
         questions.append("Qual o prazo ideal para a entrega?")
     q = "\n".join(f"- {x}" for x in questions[:5])
-
     caution_block = "\n".join(f"  - {c}" for c in assessment.cautions) or "  - Nenhum."
     parts = ", ".join(f"{k} {v}" for k, v in assessment.breakdown.items())
-
-    return f"""<!-- STATUS: RASCUNHO — não enviar sem aprovação explícita do {profile.name}. -->
+    return f"""<!-- STATUS: RASCUNHO — revisar antes de enviar manualmente. -->
 # Proposta — {opp.title}
 
 ## Notas internas (apagar antes de enviar)

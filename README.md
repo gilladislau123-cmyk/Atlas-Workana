@@ -43,10 +43,10 @@ pytest
 Fluxo de uma oportunidade (entrada manual):
 
 ```bash
-atlas importar anuncio.txt --url https://www.workana.com/job/... -o op.json
+atlas importar anuncio.txt --url https://www.workana.com/job/... -o oportunidades/op.json
 # Confira título, orçamento, moeda e prazo.
-atlas analisar op.json --horas 10 --registrar
-atlas proposta op.json --horas 10 --id 1
+atlas analisar oportunidades/op.json --horas 10 --registrar
+atlas proposta oportunidades/op.json --horas 10 --id 1
 atlas aprovar 1
 # Envie VOCÊ MESMO na plataforma e registre o resultado:
 atlas estado 1 enviada

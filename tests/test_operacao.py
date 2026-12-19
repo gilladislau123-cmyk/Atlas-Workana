@@ -32,7 +32,6 @@ def test_value_per_hour_bands(budget, points):
 
 @pytest.mark.parametrize("hours,points", [(10, 20), (20, 12), (40, 0)])
 def test_deadline_vs_capacity(hours, points):
-    # 14 dias = 2 semanas: 12 h normais, 24 h dobrando no fim de semana
     assert analyze(Opportunity(**{**GOOD, "estimated_hours": hours})).breakdown["prazo"] == points
 
 
@@ -46,6 +45,8 @@ def test_profile_rejects_bad_values():
         Profile(hourly_rate=-1)
     with pytest.raises(ValueError):
         Profile(weekly_hours=10, max_weekly_hours=5)
+    with pytest.raises(ValueError):
+        Profile(currency="XYZ")
 
 
 def test_parse_pasted_listing():
@@ -71,11 +72,31 @@ def test_parse_listing_rejects_empty_and_huge():
         parse_listing("x" * 30000)
 
 
+def test_mixed_currency_listing_does_not_guess_budget_currency():
+    data = parse_listing("Projeto Excel\nOrçamento: R$ 500 ou US$ 100")
+    assert "budget" not in data
+    assert "currency" not in data
+
+
+def test_foreign_budget_is_not_compared_to_brl_profile():
+    opp = Opportunity(**{**GOOD, "currency": "USD"})
+    result = analyze(opp, Profile(currency="BRL"))
+    assert result.suggested_price is None
+    assert any("não comparar sem cotação" in caution for caution in result.cautions)
+
+
 def test_proposal_has_placeholders_and_no_invented_price():
     opp = Opportunity(**{**GOOD, "estimated_hours": None})
     text = draft_proposal(opp, analyze(opp), Profile())
     assert "RASCUNHO" in text and "[CONFIRMAR]" in text
     assert "Valor: [CONFIRMAR]" in text
+
+
+def test_foreign_currency_proposal_does_not_show_false_brl_price():
+    opp = Opportunity(**{**GOOD, "currency": "USD"})
+    text = draft_proposal(opp, analyze(opp, Profile(currency="BRL")), Profile(currency="BRL"))
+    assert "Valor: [CONFIRMAR]" in text
+    assert "R$ 850" not in text
 
 
 def test_proposal_blocked_for_suspicious_listing():
@@ -88,14 +109,14 @@ def test_registry_enforces_approval_flow(tmp_path):
     reg = Registry(tmp_path / "r.json")
     rec = reg.add(title="A", score=80, fit="Alta")
     with pytest.raises(ValueError):
-        reg.move(rec.id, "enviada")          # não pode pular etapas
+        reg.move(rec.id, "enviada")
     reg.move(rec.id, "rascunho")
     with pytest.raises(PermissionError):
-        reg.move(rec.id, "aprovada")         # sem confirmação explícita
+        reg.move(rec.id, "aprovada")
     reg.move(rec.id, "aprovada", confirmed=True)
     reg.move(rec.id, "enviada")
     with pytest.raises(ValueError):
-        reg.move(rec.id, "ganha")            # exige valor
+        reg.move(rec.id, "ganha")
     reg.move(rec.id, "ganha", value_won=850)
     reg.save()
     again = Registry(tmp_path / "r.json")
